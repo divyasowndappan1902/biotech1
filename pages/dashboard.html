@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | BioTech Labs</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Extra styles for tab management */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .placeholder-view {
+            text-align: center;
+            padding: 5rem 2rem;
+            background: white;
+            border-radius: 24px;
+            border: 1px dashed #ddd;
+        }
+
+        .sidebar {
+            z-index: 100;
+        }
+    </style>
+</head>
+
+<body class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo" style="padding: 1rem 1.5rem; display: block;">
+            <img src="../logo1.webp.png" alt="Stackly BioTech" style="width: 100%; max-width: 160px; display: block;">
+            <p id="portal-title"
+                style="font-size: 0.75rem; color: var(--accent-pista-dark); font-weight: 700; margin-top: 0.5rem; margin-bottom: 0;">
+                Portal</p>
+        </div>
+
+        <ul class="sidebar-nav" id="sidebar-links">
+            <li style="margin-bottom: 1.5rem; border-bottom: 1px solid #eee; padding-bottom: 1rem;">
+                <a href="../index.html" class="sidebar-link" style="color: var(--accent-pista-dark);">
+                    <span style="font-size: 1.2rem;">🏠</span>
+                    <span style="font-weight: 700;">Back to Home</span>
+                </a>
+            </li>
+            <!-- Dynamic links based on role -->
+        </ul>
+
+        <div class="quick-stats-box" id="quick-stats-container">
+            <h4
+                style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 1rem; letter-spacing: 1px;">
+                Quick Stats</h4>
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.6rem;">
+                <span style="color: #666;">Active</span>
+                <span style="font-weight: 800; color: var(--accent-blue);">12</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.6rem;">
+                <span style="color: #666;">Pending</span>
+                <span style="font-weight: 800; color: var(--accent-orange);">5</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+                <span style="color: #666;">Completed</span>
+                <span style="font-weight: 800; color: var(--accent-pista-dark);">342</span>
+            </div>
+        </div>
+
+        <div class="sidebar-footer" style="padding: 0 1rem; margin-top: auto; padding-bottom: 2rem;">
+            <a href="signin.html" class="sidebar-link"
+                style="background: rgba(149, 213, 178, 0.1); color: #ff4d4d; border-radius: 16px; padding: 1.2rem; display: flex; align-items: center; justify-content: flex-start; text-decoration: none;">
+                <span style="font-size: 1.5rem; margin-right: 1.2rem;">🚪</span>
+                <span style="font-weight: 700; font-size: 1.1rem;">Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-area">
+        <header class="top-bar">
+            <div class="search-container">
+                <span style="font-size: 1.1rem;">🔍</span>
+                <input type="text" placeholder="Search samples, projects, patients...">
+            </div>
+
+            <div class="icon-btn">
+                <span>🔔</span>
+                <div class="badge-dot"></div>
+            </div>
+            <div class="user-profile-summary">
+                <div style="text-align: right;">
+                    <h4 id="user-display-name" style="font-size: 0.9rem; font-weight: 800;">User Name</h4>
+                    <p id="user-display-email" style="font-size: 0.75rem; color: var(--text-secondary);">user@email.com
+                    </p>
+                </div>
+                <div
+                    style="width: 45px; height: 45px; border-radius: 12px; background: var(--bg-main); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; border: 1px solid var(--glass-border); color: var(--text-primary);">
+                    👤
+                </div>
+            </div>
+            </div>
+        </header>
+
+        <div id="content-view-container">
+            <!-- Content will be injected/shown here -->
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const role = urlParams.get('role') || 'researcher';
+
+            const portalTitle = document.getElementById('portal-title');
+            const userName = document.getElementById('user-display-name');
+            const userEmail = document.getElementById('user-display-email');
+            const sidebarLinks = document.getElementById('sidebar-links');
+            const contentView = document.getElementById('content-view-container');
+
+            const roleConfigs = {
+                researcher: {
+                    portal: 'Researcher Portal',
+                    user: 'Dr. John Researcher',
+                    email: 'divyasowndappan1902@gmail.com',
+                    links: [
+                        { id: 'dashboard', icon: '🏠', label: 'Dashboard', active: true },
+                        { id: 'projects', icon: '📁', label: 'My Projects' },
+                        { id: 'samples', icon: '🔬', label: 'Lab Samples' },
+                        { id: 'ai-analysis', icon: '🧠', label: 'AI Analysis' },
+                        { id: 'sequencing', icon: '🧬', label: 'Sequencing' },
+                        { id: 'trials', icon: '📋', label: 'Clinical Trials' },
+                        { id: 'settings', icon: '⚙️', label: 'Settings' }
+                    ]
+                },
+                administrator: {
+                    portal: 'Admin Portal',
+                    user: 'Dr. Sarah Admin',
+                    email: 'admin.support@biotech.com',
+                    links: [
+                        { id: 'dashboard', icon: '🏠', label: 'Dashboard', active: true },
+                        { id: 'management', icon: '🏢', label: 'Lab Management' },
+                        { id: 'projects', icon: '📁', label: 'Research Projects' },
+                        { id: 'ai-analysis', icon: '🧠', label: 'AI Analysis' },
+                        { id: 'sequencing', icon: '🧬', label: 'Genetic Sequencing' },
+                        { id: 'reports', icon: '📄', label: 'Reports' },
+                        { id: 'billing', icon: '💳', label: 'Billing' },
+                        { id: 'settings', icon: '⚙️', label: 'Settings' }
+                    ]
+                },
+                patient: {
+                    portal: 'Patient Portal',
+                    user: 'Patient Smith',
+                    email: 'patient.smith@gmail.com',
+                    links: [
+                        { id: 'dashboard', icon: '🏠', label: 'Dashboard', active: true },
+                        { id: 'results', icon: '🧪', label: 'My Results' },
+                        { id: 'telemedicine', icon: '📞', label: 'Telemedicine' },
+                        { id: 'trials', icon: '📋', label: 'Clinical Trials' },
+                        { id: 'billing', icon: '💳', label: 'Billing' },
+                        { id: 'settings', icon: '⚙️', label: 'Settings' }
+                    ]
+                }
+            };
+
+            const config = roleConfigs[role] || roleConfigs.researcher;
+            portalTitle.innerText = config.portal;
+            userName.innerText = config.user;
+            userEmail.innerText = config.email;
+
+            // Generate Sidebar Links
+            sidebarLinks.innerHTML = config.links.map(link => `
+                <li>
+                    <a href="#" class="sidebar-link ${link.active ? 'active' : ''}" data-tab="${link.id}">
+                        <span style="font-size: 1.2rem;">${link.icon}</span>
+                        <span>${link.label}</span>
+                    </a>
+                </li>
+            `).join('');
+
+            // Define Content Views
+            function showTab(tabId) {
+                let html = '';
+
+                if (role === 'researcher') {
+                    switch (tabId) {
+                        case 'dashboard':
+                        case 'trials':
+                            html = `
+                                <div class="tab-content active">
+                                    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+                                        <div><h2 style="font-size: 2.2rem;">Clinical Trials</h2><p style="color: var(--text-secondary);">Manage clinical research studies and patient enrollment</p></div>
+                                        <button class="btn btn-primary">+ New Trial</button>
+                                    </div>
+                                    <div class="content-card">
+                                        <div style="display: flex; justify-content: space-between;">
+                                            <div>
+                                                <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;"><span class="status status-blue">Phase II</span><span class="status" style="background: #000; color: #fff;">recruiting</span></div>
+                                                <h3 style="font-size: 1.6rem; margin-bottom: 0.3rem;">Novel Immunotherapy for Melanoma</h3><p style="color: var(--text-secondary);">Melanoma • Immunotherapy Agent XYZ-123</p>
+                                            </div>
+                                            <div style="font-size: 2.2rem; color: var(--accent-blue);">📉</div>
+                                        </div>
+                                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+                                            <div><p style="font-size: 0.8rem; color: var(--text-secondary);">👥 Enrollment</p><p style="font-weight: 700;">45 / 100</p></div>
+                                            <div><p style="font-size: 0.8rem; color: var(--text-secondary);">🗓️ Started</p><p style="font-weight: 700;">2026-01-01</p></div>
+                                            <div><p style="font-size: 0.8rem; color: var(--text-secondary);">🗓️ Est. Completion</p><p style="font-weight: 700;">2027-12-31</p></div>
+                                        </div>
+                                        <div style="margin-top: 2rem;"><div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.8rem; font-weight: 700;"><span>Enrollment Progress</span><span>45%</span></div><div class="progress-container"><div class="progress-fill" style="width: 45%;"></div></div></div>
+                                    </div>
+                                </div>`;
+                            break;
+                        case 'projects':
+                            html = `
+                                <div class="tab-content active">
+                                    <h2 style="font-size: 2.2rem; margin-bottom: 2rem;">My Projects</h2>
+                                    <div style="display: grid; gap: 1.5rem;">
+                                        <div class="content-card"><h4>🧬 Genome Synthesis v4.2</h4><p style="color: #666; font-size: 0.9rem;">Refining synthetic base pairs for improved stability.</p><div class="status status-blue" style="margin-top: 1rem;">In Progress</div></div>
+                                        <div class="content-card"><h4>🧠 Neural Mesh Interface</h4><p style="color: #666; font-size: 0.9rem;">Biocompatibility testing with organic semiconductors.</p><div class="status status-green" style="margin-top: 1rem;">Testing</div></div>
+                                    </div>
+                                </div>`;
+                            break;
+                        case 'samples':
+                            html = `<div class="tab-content active"><h2 style="margin-bottom: 2rem;">Lab Samples</h2><div class="content-card"><table style="width: 100%; border-collapse: collapse;"><tr style="border-bottom: 1px solid #eee; text-align: left;"><th style="padding: 1rem;">Sample ID</th><th>Type</th><th>Status</th></tr><tr style="border-bottom: 1px solid #eee;"><td>SMP-1022</td><td>Blood Plasma</td><td><span class="status status-green">Analyzed</span></td></tr><tr><td>SMP-1023</td><td>Tissue Culture</td><td><span class="status status-orange">Processing</span></td></tr></table></div></div>`;
+                            break;
+                        case 'ai-analysis':
+                            html = `<div class="tab-content active"><h2 style="margin-bottom: 2rem;">AI Discovery Analysis</h2><div class="content-card"><h4>Molecular Docking Prediction</h4><p style="color: #666; margin-top: 0.5rem;">Simulating protein-ligand interactions for receptor XR-77.</p><div style="margin-top: 1.5rem;"><div style="display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700;"><span>Prediction Confidence</span><span>94.2%</span></div><div class="progress-container"><div class="progress-fill" style="width: 94%;"></div></div></div></div></div>`;
+                            break;
+                        case 'sequencing':
+                            html = `<div class="tab-content active"><h2 style="margin-bottom: 2rem;">Genetic Sequencing Queue</h2><div class="content-card"><div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; background: #fafafa; border-radius: 12px; margin-bottom: 1rem;"><div><h5 style="margin:0;">Run #SH-992</h5><p style="font-size: 0.75rem; color: #888;">Short-read sequencing • 48% complete</p></div><span class="status status-blue">Active</span></div><div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; border-radius: 12px;"><div><h5 style="margin:0;">Run #LN-001</h5><p style="font-size: 0.75rem; color: #888;">Long-read nanopore • In queue</p></div><span class="status status-orange">Pending</span></div></div></div>`;
+                            break;
+                        case 'settings':
+                            html = `<div class="tab-content active"><h2 style="margin-bottom: 2rem;">System Settings</h2><div class="content-card"><h4>Security Protocol 2026</h4><p style="color: #666;">Biometric authentication and 256-bit DNA-encryption enabled.</p><button class="btn btn-primary" style="margin-top: 1.5rem;">Update Security Keys</button></div></div>`;
+                            break;
+                        default:
+                            html = `<div class="tab-content active"><div class="placeholder-view"><h3>Researcher ${tabId}</h3><p style="color: #666;">View clinical data for ${tabId}. Systems synchronized.</p></div></div>`;
+                    }
+                } else if (role === 'administrator') {
+                    switch (tabId) {
+                        case 'dashboard':
+                        case 'reports':
+                            html = `
+                                <div class="tab-content active">
+                                    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+                                        <div><h2 style="font-size: 2.2rem;">Reports & Documents</h2><p style="color: var(--text-secondary);">Access your test results, analyses, and documentation</p></div>
+                                        <button class="btn" style="background: #fff; border: 1px solid #ddd; padding: 0.6rem 1.2rem; border-radius: 8px;">⚖️ Filter</button>
+                                    </div>
+                                    <div class="admin-summary-grid">
+                                        <div class="summary-card"><div style="color: var(--accent-blue); font-size: 1.6rem;">📄</div><p style="font-weight: 700;">All Reports</p><h3>5</h3></div>
+                                        <div class="summary-card"><div style="color: #2d6a4f; font-size: 1.6rem;">📑</div><p style="font-weight: 700;">Genetic</p><h3>2</h3></div>
+                                        <div class="summary-card"><div style="color: var(--accent-purple); font-size: 1.6rem;">🔬</div><p style="font-weight: 700;">Lab Reports</p><h3>1</h3></div>
+                                        <div class="summary-card"><div style="color: var(--accent-orange); font-size: 1.6rem;">⚙️</div><p style="font-weight: 700;">Processing</p><h3>1</h3></div>
+                                    </div>
+                                    <div class="content-card" style="margin-top: 2rem;">
+                                        <h4 style="margin-bottom: 1rem;">System Logs</h4>
+                                        <p style="color: #666; font-size: 0.85rem;">• Admin login from IP 192.168.1.45<br>• Weekly report generated successfully.<br>• Backup completed at 02:00 AM.</p>
+                                    </div>
+                                </div>`;
+                            break;
+                        case 'management':
+                            html = `<div class="tab-content active"><h2 style="margin-bottom: 2rem;">Field Operations Management</h2><div class="content-card"><h4 style="margin-bottom: 1.5rem;">Lab Infrastructure Health</h4><div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;"><div style="background: #f0fff4; padding: 1.5rem; border-radius: 12px; text-align: center;"><p style="font-size: 0.7rem; color: #2d6a4f; text-transform: uppercase;">Sequencers</p><h4 style="color: #2d6a4f;">8/10 Online</h4></div><div style="background: #fffaf0; padding: 1.5rem; border-radius: 12px; text-align: center;"><p style="font-size: 0.7rem; color: #c05621; text-transform: uppercase;">Freezers</p><h4 style="color: #c05621;">-80°C Stable</h4></div><div style="background: #ebf8ff; padding: 1.5rem; border-radius: 12px; text-align: center;"><p style="font-size: 0.7rem; color: #2b6cb0; text-transform: uppercase;">Server Load</p><h4 style="color: #2b6cb0;">22%</h4></div></div></div></div>`;
+                            break;
+                        case 'projects':
+                            html = `<div class="tab-content active"><h2 style="margin-bottom: 2rem;">Global Research Portfolio</h2><div class="content-card"><h4>Top Performing Units</h4><div style="margin-top: 1rem;"><div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem; font-size: 0.8rem;"><span>Synthetic Bio (EMEA)</span><span>92% Impact</span></div><div class="progress-container"><div class="progress-fill" style="width: 92%;"></div></div></div><div style="margin-top: 1.5rem;"><div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem; font-size: 0.8rem;"><span>Gene Editing (APAC)</span><span>78% Impact</span></div><div class="progress-container"><div class="progress-fill" style="width: 78%; background: var(--accent-blue);"></div></div></div></div></div>`;
+                            break;
+                        case 'ai-analysis':
+                            html = `<div class="tab-content active"><h2 style="margin-bottom: 2rem;">Central AI Performance</h2><div class="content-card"><h4>Neural Processing Efficiency</h4><div style="text-align: center; padding: 2rem;"><h1 style="font-size: 3.5rem; color: var(--accent-pista-dark);">99.9%</h1><p style="color: #666;">Uptime across all regional nodes.</p></div></div></div>`;
+                            break;
+                        case 'billing':
+                            html = `<div class="tab-content active"><h2 style="margin-bottom: 2rem;">Institutional Billing</h2><div class="content-card"><table style="width:100%;"><tr style="text-align:left; color:#888; font-size:0.8rem;"><th>ID</th><th>Organization</th><th>Amount</th><th>Status</th></tr><tr style="border-top: 1px solid #eee;"><td style="padding: 1rem 0;">#INV-201</td><td>HealthCorp Int.</td><td>$24,000</td><td><span class="status status-green">Paid</span></td></tr><tr><td style="padding: 1rem 0;">#INV-202</td><td>BioNano Labs</td><td>$18,500</td><td><span class="status status-orange">Pending</span></td></tr></table></div></div>`;
+                            break;
+                        case 'settings':
+                            html = `<div class="tab-content active"><h2 style="margin-bottom: 2rem;">Administrator Control</h2><div class="content-card"><h4>System Access Management</h4><p style="color: #666;">Review and audit all lab level access and security overrides.</p><button class="btn btn-primary" style="margin-top: 1.5rem;">Launch Access Auditor</button></div></div>`;
+                            break;
+                        default:
+                            html = `<div class="tab-content active"><div class="placeholder-view"><h3>Admin ${tabId}</h3><p style="color: #666;">Administrative overview for system ${tabId}.</p></div></div>`;
+                    }
+                } else if (role === 'patient') {
+                    switch (tabId) {
+                        case 'dashboard':
+                        case 'results':
+                            html = `
+                                <div class="tab-content active">
+                                    <h2 style="font-size: 2.4rem; margin-bottom: 0.5rem;">Welcome, Patient Smith!</h2><p style="color: var(--text-secondary); margin-bottom: 2.5rem;">Your health dashboard and test results</p>
+                                    <div class="admin-summary-grid">
+                                        <div class="summary-card" style="background: #eef6ff; padding: 1.5rem;"><div style="color: var(--accent-blue); font-size: 1.4rem;">🧬</div><p style="color: var(--accent-blue); font-weight: 700;">Genetic Tests</p><h3>2</h3></div>
+                                        <div class="summary-card" style="background: #f2faf4; padding: 1.5rem;"><div style="color: #2d6a4f; font-size: 1.4rem;">📅</div><p style="color: #2d6a4f; font-weight: 700;">Appointments</p><h3>1</h3></div>
+                                        <div class="summary-card" style="background: #f9f2ff; padding: 1.5rem;"><div style="color: var(--accent-purple); font-size: 1.4rem;">📄</div><p style="color: var(--accent-purple); font-weight: 700;">Reports</p><h3>5</h3></div>
+                                    </div>
+                                    <div class="content-card" style="margin-top: 2rem; border-left: 6px solid #4caf50;">
+                                        <h4>Latest Analysis: Bio-Marker Update</h4>
+                                        <p style="color: #666; font-size: 0.9rem;">Your genetic resilience score has improved following the optimized metabolic plan.</p>
+                                    </div>
+                                </div>`;
+                            break;
+                        case 'telemedicine':
+                            html = `<div class="tab-content active"><h2 style="margin-bottom: 2rem;">Telemedicine Services</h2><div class="content-card"><h4>Upcoming Live Consultation</h4><p style="color: #666; margin-bottom: 1.5rem;">Your session with Dr. Aris Thorne is scheduled for Tuesday.</p><div style="padding: 1.5rem; background: #fafafa; border-radius: 12px; display: flex; align-items: center; justify-content: space-between;"><div><h5 style="margin: 0;">Session ID: TEL-099</h5><p style="font-size: 0.75rem; color: #888;">Video Connection: Encrypted</p></div><button class="btn btn-primary">Join Waiting Room</button></div></div></div>`;
+                            break;
+                        case 'trials':
+                            html = `<div class="tab-content active"><h2 style="margin-bottom: 2rem;">Eligible Clinical Trials</h2><div class="content-card"><h4>Personalized Recommendations</h4><p style="color: #666; margin-bottom: 1.5rem;">Based on your genome sequencing, you are eligible for the following studies:</p><div style="border: 1px solid #f0f0f0; border-radius: 16px; padding: 1.5rem;"><div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;"><div><h5 style="margin: 0; font-size: 1.1rem;">Metabolic Optimizer-G</h5><p style="font-size: 0.8rem; color: #888;">Lead: University of Zurich • Phase III</p></div><span class="status status-green">High Fit</span></div><button class="btn" style="width: 100%; background: #000; color: #fff; padding: 0.8rem; border-radius: 10px;">Apply for Enrollment</button></div></div></div>`;
+                            break;
+                        case 'billing':
+                            html = `<div class="tab-content active"><h2 style="margin-bottom: 2rem;">My Billing</h2><div class="content-card"><h4>Financial Summary</h4><p style="color: #666;">All payments are current. No outstanding insurance claims detected.</p><div style="margin-top: 1.5rem; display: flex; gap: 1rem;"><button class="btn" style="border: 1px solid #ddd; font-size: 0.85rem;">View History</button><button class="btn" style="border: 1px solid #ddd; font-size: 0.85rem;">Saved Cards</button></div></div></div>`;
+                            break;
+                        case 'settings':
+                            html = `<div class="tab-content active"><h2 style="margin-bottom: 2rem;">Account & Privacy</h2><div class="content-card"><h4>Patient Data Sovereignty</h4><p style="color: #666;">You have full control over who can access your genetic data and research results.</p><button class="btn btn-primary" style="margin-top: 1.5rem;">Manage Data Permissions</button></div></div>`;
+                            break;
+                        default:
+                            html = `<div class="tab-content active"><div class="placeholder-view"><h3>Patient ${tabId}</h3><p style="color: #666;">Your personal ${tabId} details. Vault secured.</p></div></div>`;
+                    }
+                }
+
+                contentView.innerHTML = html;
+            }
+
+            // Tab Switching Logic
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const tabId = link.getAttribute('data-tab');
+                    if (!tabId) return; // Allow normal navigation for links without data-tab (like Logout)
+
+                    e.preventDefault();
+
+                    // Update Sidebar Active state
+                    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+
+                    // Load related content
+                    showTab(tabId);
+                });
+            });
+
+            // Initial load
+            showTab('dashboard');
+        });
+    </script>
+</body>
+
+</html>
